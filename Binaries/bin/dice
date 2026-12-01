@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+rolls=$1
+dice=$2
+maxroll=$3
+
+[[ -z $rolls || -z $dice || -z $maxroll ]] && echo "usage: dice <ROLLS> <DICE> <MAXROLL>" >&2 && exit 1
+
+for ((i=1;i<=$1;i++)); do
+	sum=0
+	for ((j=0;j<$2;j++)); do
+		((roll= ($SRANDOM % $3) + 1 ))
+		echo $roll
+		((sum+=$roll))
+	done
+
+	echo "Roll $i: $sum";
+done
+
+echo "Rolled $1*${2}d$3."
