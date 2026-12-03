@@ -233,8 +233,8 @@ sudo apt install dracut-core dracut -y
 ```
 - We have to configure dracut. We will be editing two files, make sure they match exactly.
 - Open up `/etc/crypttab`, and take note of the crypt name (first column) and the UUID.
-- This also assumes you're using ext4.
-    - ***If you're using BTRFS***, add btrfs as a dracut module (don't forget the trailing space!) and add the root options with your root subvolume to `/etc/kernel/cmdline`.
+- ***This also assumes you're using ext4. See below for a section for BTRFS.***
+
 ```bash
 # /etc/dracut.conf.d/setup.conf
 hostonly="yes"
@@ -253,6 +253,19 @@ ls
 - For each kernel image you have (`/boot/vm-linuz-KERNEL-VERSION>`), run:
 ```bash
 kernel-install add <KERNEL-VERSION> /boot/vmlinuz-<KERNEL-VERSION>
+```
+
+#### BTRFS
+- ***If you're using BTRFS***, add btrfs as a dracut module (don't forget the trailing space!) and add the root options with your root subvolume to `/etc/kernel/cmdline` before you run the `kernel-install` commands.
+```bash
+# /etc/dracut.conf.d/setup.conf
+hostonly="yes"
+hostonly_cmdline="no"
+add_dracutmodules+=" systemd systemd-initrd crypt drm btrfs "
+```
+```bash
+# /etc/kernel/cmdline
+rd.luks.name=<CRYPT-UUID>=<CRYPT-NAME> rootflags=subvol=<BTRFS-SUBVOL> root=/dev/mapper/<CRYPTNAME> rw quiet
 ```
 
 ### Enrolling motherboard chip
@@ -296,6 +309,19 @@ sudo cryptsetup luksRemoveKey /dev/<YOUR-CRYPT-DEVICE>
 UUID=??? /boot           ext4    defaults        0       2
 # /boot/efi was on /dev/sda2 during installation
 UUID=???  /boot/efi       vfat    umask=0077      0       1
+```
+
+## chroot help
+- When `chroot`ing, you often want to bind certain virtual filesystems to your mount environment so you can access them and run commands that access them.
+- This is a nice little script that does that:
+```bash
+mnt=/mnt
+
+for i in /dev /dev/pts /proc /sys /run; do
+    mount --bind $i $mnt$i
+done
+
+mount -t efivarfs efivarfs $mnt/sys/firmware/efi/efivars/
 ```
 
 ## Dual Booting
@@ -583,7 +609,7 @@ Proton Options > Proton version: anything
     - Start reading your visual novel, text should appear in the browser for you to scan with Yomitan!
 - ***Note:*** if the notifications get annoying, go to `~/.config/steamtinkerlaunch/global.conf` and set `USENOTIFIER="0"`
 
-## Retired
+# Retired
 - vscode(ium)
 - wondershaper
 - Git Credential Manager
@@ -597,7 +623,7 @@ Proton Options > Proton version: anything
 - input remapper
     - replaced with keyd, wasn't working on kde
 
-## TODO
+# TODO
 ### Optional: Encrypting over a drive in use (LUKS)
 - Again, back up important files. Make sure you have a consistent source of power, too.
 - Flash Ventoy onto a drive, put an Arch Linux ISO on it, and boot into it.
