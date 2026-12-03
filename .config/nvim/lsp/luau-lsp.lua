@@ -14,6 +14,8 @@
 
 -- get type defs here: https://luau-lsp.pages.dev/type-definitions/globalTypes.None.d.luau
 -- get docs here: https://luau-lsp.pages.dev/api-docs/en-us.json
+-- curl -Ls <URL> | install -m 644 /dev/stdin <PATH>
+
 ---@type vim.lsp.Config
 return {
   cmd = {
