@@ -127,7 +127,7 @@ set_PS1() {
 	local color_prompt='yes'
 	local prompt='$'
 
-	local host1="server"
+	local host1="11yochild"
 	local host2="superkingcraptop"
 
 	local host=$(hostname)
