@@ -44,6 +44,9 @@ export TERMINAL="kitty"
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 export GPG_TTY=$(tty)
 
+# make less display nerdfont shit
+export LESSCHARSET="utf-8"
+
 # man with nvim
 export MANPAGER="sh -c 'nvim +Man!'"
 
@@ -190,21 +193,22 @@ alias d='cd'
 alias v='nvim'
 alias quit='exit'
 alias ':q'="exit"
-alias tree="eza -AT --color=auto --icons=auto"
+# use --level to control maxdepth
+alias tree="eza -AT --color=always --icons=always"
 alias kssh='kitty +kitten ssh'
 alias pse="ps -e -o pid,command"
 alias rc="$EDITOR $HOME/.bashrc"
 
-alias grep='grep --color=auto -i -P'
+alias grep='grep --color=auto -iP'
 # Cool grep options:
 ## builtin source matches any character
 ## *: 0+, +; 1+ {a,b}: a-b
-## o (nly match)
-## n (include line numbers, follow with a | cut -d: -f1 to get them out)
-## v (invert match)
-## i(gnore case)
-## P (use perl's backslash regex - \w(ord), not \W(ord), \s(pace), \< beginning of word, \> end of word)
-##   character classes: [a-zA-Z] (or [a-z] with -i), you can match not with ^ at beginning ([^a-z])
+## -o (nly match)
+## -n (include line numbers, follow with a | cut -d: -f1 to get them out)
+## -v (invert match)
+## -i(gnore case)
+## -P (use perl's backslash regex (\w, \b, \s, $, ^)
+## character classes: [a-zA-Z] (or [a-z] with -i), you can match not with ^ at beginning ([^a-z])
 
 cd() {
 	builtin cd "$@" && ls
