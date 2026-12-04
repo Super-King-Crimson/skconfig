@@ -199,13 +199,14 @@ alias kssh='kitty +kitten ssh'
 alias pse="ps -e -o pid,command"
 alias rc="$EDITOR $HOME/.bashrc"
 
-alias grep='grep --color=auto -iP'
+alias grep='grep --color=auto -irP'
 # Cool grep options:
 ## builtin source matches any character
 ## *: 0+, +; 1+ {a,b}: a-b
 ## -o (nly match)
 ## -n (include line numbers, follow with a | cut -d: -f1 to get them out)
 ## -v (invert match)
+## -r (ecursive)
 ## -i(gnore case)
 ## -P (use perl's backslash regex (\w, \b, \s, $, ^)
 ## character classes: [a-zA-Z] (or [a-z] with -i), you can match not with ^ at beginning ([^a-z])
