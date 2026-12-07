@@ -10,7 +10,7 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +35 brashton/tomb-of-the-burning-king/dec06_2026.md
+badd +38 brashton/tomb-of-the-burning-king/dec06_2026.md
 badd +6 brashton/tomb-of-the-burning-king/nov29_2026.md
 badd +1 ~/Documents/notes/session-reports/
 argglobal
@@ -37,18 +37,19 @@ sil! 14,17fold
 sil! 22,23fold
 sil! 28,30fold
 sil! 31,35fold
-sil! 25,35fold
-sil! 21,35fold
-sil! 20,35fold
-sil! 19,35fold
-sil! 37,40fold
+sil! 36,37fold
+sil! 25,38fold
+sil! 21,38fold
+sil! 20,38fold
+sil! 19,38fold
+sil! 40,43fold
 let &fdl = &fdl
-let s:l = 35 - ((26 * winheight(0) + 16) / 32)
+let s:l = 38 - ((26 * winheight(0) + 16) / 32)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 35
-normal! 063|
+keepjumps 38
+normal! 049|
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf
