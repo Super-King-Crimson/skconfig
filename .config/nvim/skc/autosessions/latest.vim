@@ -1,0 +1,1 @@
+/home/skc/.config/nvim/skc/autosessions/shamba.vim
