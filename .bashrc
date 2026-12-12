@@ -199,7 +199,7 @@ alias kssh='kitty +kitten ssh'
 alias pse="ps -e -o pid,command"
 alias rc="$EDITOR $HOME/.bashrc"
 
-alias grep='grep --color=auto -irP'
+alias grep='grep --color=auto -iP'
 # Cool grep options:
 ## builtin source matches any character
 ## *: 0+, +; 1+ {a,b}: a-b
