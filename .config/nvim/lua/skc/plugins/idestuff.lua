@@ -39,12 +39,7 @@ local ENSURE_INSTALLED = {
 }
 
 local EXTERNAL = {
-  servers = {
-    "godot",
-  },
-  debuggers = {},
-  formatters = {},
-  linters = {},
+  "godot-lsp",
 }
 
 -- only flattens 2D arrays/tables (only flattens the first level)
@@ -151,7 +146,7 @@ return {
 
       local allLsp = {}
       vim.list_extend(allLsp, ENSURE_INSTALLED.servers)
-      vim.list_extend(allLsp, EXTERNAL.servers)
+      vim.list_extend(allLsp, EXTERNAL)
 
       vim.lsp.enable(allLsp)
     end,

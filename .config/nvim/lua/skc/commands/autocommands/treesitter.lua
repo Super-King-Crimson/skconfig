@@ -1,6 +1,6 @@
 -- enable treesitter by default for the filetypes in pattern
 vim.api.nvim_create_autocmd('FileType', {
-  group = vim.api.nvim_create_augroup("SKC_NvimTreesitterStart", { clear = true }),
+  group = vim.api.nvim_create_augroup("SKC_TreesitterStart", { clear = true }),
   pattern = { "markdown", "json", "luau", "bash" },
   callback = function()
     vim.treesitter.start()
