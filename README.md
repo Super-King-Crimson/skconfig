@@ -73,7 +73,7 @@ logout
 cd
 git clone --no-checkout https://github.com/Super-King-Crimson/skconfig.git
 mv skconfig/.git ./
-rm -rf skconfig
+/bin/rm -rf skconfig
 git reset --hard HEAD
 mv .git .skconfig
 ```
@@ -114,18 +114,18 @@ npm install -g --allow-scripts=tree-sitter-cli tree-sitter-cli
 curl -sSL https://github.com/Super-King-Crimson/safe-rm/releases/download/v0.0.1/makemesafe.sh -o makemesafe.sh
 chmod +x makemesafe.sh
 sudo ./makemesafe.sh
-rm makemesafe.sh
+/bin/rm makemesafe.sh
 ```
 
 ## Neovim
 ```bash
 mkdir -p ~/.local/bin
 cd ~/.local/bin
-rm -rf nvim nvim-linux*
+/bin/rm -rf nvim nvim-linux*
 # replace with architecture
 wget https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
 tar -xf nvim*.tar*
-rm nvim*.tar*
+/bin/rm nvim*.tar*
 ln -sf ~/.local/bin/nvim*/bin/nvim ~/.local/bin/nvim
 ```
 
@@ -171,16 +171,29 @@ sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flat
 - Then log out and log in to make everything exist again.
 
 ## keyd
+- First, grab `keyd` from the github repo:
 ```bash
 git clone https://github.com/rvaiya/keyd
 cd keyd
+```
+- Now, we build it:
+```bash
 make && sudo make install
+```
+- And enable it through `systemd` so it starts at boot and is restarts if it goes down for any reason:
+```bash
+sudo systemctl enable --now keyd
+```
+- Now, I have my keyd stuff in the custom directory `~/.config/keyd`. Let's wipe everything and link our configs:
+```bash
 cd ..
 /bin/rm -rf keyd
-sudo systemctl enable --now keyd
-
 sudo /bin/rm -rf /etc/keyd
+
 sudo ln -fs ~/.config/keyd /etc/keyd
+```
+- Finally, we reload keyd.
+```bash
 sudo keyd reload
 ```
 
@@ -560,7 +573,7 @@ kinit -T "$ARMOR_PATH/rutty.armor" -l 1000d -r 1000d YOUR-NET-ID@CS.RUTGERS.EDU
     - Installation script (run in the same folder you downloaded to):
 ```bash
 tar -xf steamtinkerlaunch-12.12.tar.gz
-rm steamtinkerlaunch-12.12.tar.gz
+/bin/rm steamtinkerlaunch-12.12.tar.gz
 cd steamtinkerlaunch-12.12
 ./steamtinkerlaunch lang=lang/english.txt
 cp ./lang/english.txt ~/.config/steamtinkerlaunch/lang
@@ -654,7 +667,7 @@ mount /dev/sdXN /mnt/efi
 cp -a /mnt/efi_old/. /mnt/efi
 # unmounts everything
 umount -R /mnt
-rm -rf /mnt/*
+/bin/rm -rf /mnt/*
 ```
 - And do the same with the a small EFI system partition if it was a smaller boot partition.
 - Now use `fdisk` to remove the partitions we don't need.
