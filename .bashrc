@@ -246,6 +246,9 @@ skconfig() {
 builtin source /usr/share/bash-completion/completions/git
 __git_complete skconfig git
 
+run() {
+	nohup "$@" &>/dev/null &
+}
 
 
 ### External functions
