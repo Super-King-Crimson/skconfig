@@ -10,9 +10,9 @@ local FORMATTERS_BY_FT = {
 local AUTOFORMAT_DISABLED_FT = {
   c = true,
   cpp = true,
+  json = true,
   lua = true,
   luau = true,
-  json = true
 }
 
 local ENSURE_INSTALLED = {
@@ -29,7 +29,6 @@ local ENSURE_INSTALLED = {
     "roslyn",
     "json-lsp",
   },
-
   linters = {},
   formatters = {
     "stylua",
@@ -41,23 +40,6 @@ local ENSURE_INSTALLED = {
 local EXTERNAL = {
   "godot-lsp",
 }
-
--- only flattens 2D arrays/tables (only flattens the first level)
-local function flatten(table2d)
-  local t = {}
-
-  for _, maybeTable in pairs(table2d) do
-    if type(maybeTable) == "table" then
-      for _, v in pairs(maybeTable) do
-        table.insert(t, v)
-      end
-    else
-      table.insert(t, maybeTable)
-    end
-  end
-
-  return t
-end
 
 return {
   {
@@ -142,7 +124,9 @@ return {
         },
       })
 
-      require("mason-tool-installer").setup({ ensure_installed = flatten(ENSURE_INSTALLED) })
+      -- all this to flatten
+      local targets = vim.iter(ENSURE_INSTALLED):map(function(_, tbl) return tbl end):totable()
+      require("mason-tool-installer").setup({ ensure_installed = vim.iter(targets):flatten():totable() })
 
       local allLsp = {}
       vim.list_extend(allLsp, ENSURE_INSTALLED.servers)
