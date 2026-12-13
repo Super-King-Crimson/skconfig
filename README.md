@@ -153,6 +153,14 @@ wget -qO- https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.
 ## Dotnet
 - https://learn.microsoft.com/en-us/dotnet/core/install/linux
 
+## Godot
+- Go [here](https://github.com/godotengine/godot/releases/tag/4.8-stable) to get the latest version of Godot, `cd` to the directory it's in, then run this:
+```bash
+unzip Godot*
+rm Godot*.zip
+mv Godot*.zip ~/.local/bin/godot
+```
+
 ## Parsec
 - https://parsec.app/downloads
 
