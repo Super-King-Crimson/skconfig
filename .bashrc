@@ -25,6 +25,7 @@ export bn="$HOME/Binaries"
 export pb="$HOME/Public"
 export mo="$HOME/Mount"
 export so="$HOME/src"
+export rc="$HOME/.bashrc"
 export va="$HOME/Vault"
 export nts="$HOME/Documents/notes"
 export bin="$HOME/.local/bin"
@@ -184,10 +185,10 @@ fi
 
 ### Aliases and functions
 alias mv='mv -i'
-alias ls='ls --color=auto -AF'
-alias la='command ls --color=auto -a'
-alias l='command ls --color=auto'
-alias ll='command ls -alFh'
+alias ls='command ls --color=auto -AF'
+alias la='command ls --color=auto -aF'
+alias l='command ls --color=auto -F'
+alias ll='command ls -alhF'
 alias cp='cp -ir'
 alias d='cd'
 alias v='nvim'
@@ -197,7 +198,6 @@ alias ':q'="exit"
 alias tree="eza -AT --color=always --icons=always"
 alias kssh='kitty +kitten ssh'
 alias pse="ps -e -o pid,command"
-alias rc="$EDITOR $HOME/.bashrc"
 
 alias grep='grep --color=auto -iP'
 # Cool grep options:
