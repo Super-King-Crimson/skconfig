@@ -7,15 +7,12 @@
 # for ssh logins, install and configure the libpam-umask package.
 # umask 022
 
-. "$HOME/.cargo/env"
-. "$HOME/.rokit/env"
-
+# Launch bash if it isn't the current shell
 if [ -x /bin/bash ] && [ -z "$BASH_VERSION" ]; then
 	exec /bin/bash -l
 fi
 
-### load rc
-if [ -n "$BASH_VERSION" ]; then
-	touch "$HOME/.bashrc"
-	. "$HOME/.bashrc"
-fi
+# Source files
+. "$HOME/.cargo/env"
+. "$HOME/.rokit/env"
+. "$HOME/.bashrc"

@@ -10,16 +10,14 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +1 ~/.config/nvim/init.lua
-badd +1 .skconfig/COMMIT_EDITMSG
-badd +36 .config/nvim/lsp/godot-lsp.lua
+badd +280 .bashrc
 argglobal
 %argdel
-edit .config/nvim/lsp/godot-lsp.lua
+$argadd .bashrc
+edit .bashrc
 argglobal
-balt ~/.config/nvim/init.lua
 setlocal foldmethod=manual
-setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
+setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
 setlocal foldignore=#
 setlocal foldlevel=99
@@ -27,29 +25,31 @@ setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
 silent! normal! zE
-sil! 8,11fold
-sil! 31,37fold
-sil! 27,40fold
-sil! 52,53fold
-sil! 58,59fold
-sil! 56,60fold
-sil! 51,61fold
-sil! 47,62fold
-sil! 17,63fold
-sil! 14,64fold
+sil! 7,9fold
+sil! 37,39fold
+sil! 73,87fold
+sil! 136,144fold
+sil! 147,151fold
+sil! 153,156fold
+sil! 112,159fold
+sil! 178,182fold
+sil! 214,216fold
+sil! 218,223fold
+sil! 227,229fold
+sil! 232,234fold
+sil! 236,240fold
+sil! 243,245fold
+sil! 249,251fold
+sil! 258,260fold
+sil! 257,263fold
+sil! 266,270fold
 let &fdl = &fdl
-14
-sil! normal! zo
-17
-sil! normal! zo
-27
-sil! normal! zo
-let s:l = 37 - ((15 * winheight(0) + 16) / 32)
+let s:l = 280 - ((30 * winheight(0) + 15) / 31)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 37
-normal! 04|
+keepjumps 280
+normal! 05|
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf
