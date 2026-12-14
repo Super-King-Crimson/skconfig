@@ -10,10 +10,12 @@
 . "$HOME/.cargo/env"
 . "$HOME/.rokit/env"
 
-
+if [ -x /bin/bash ] && [ -z "$BASH_VERSION" ]; then
+	exec /bin/bash -l
+fi
 
 ### load rc
 if [ -n "$BASH_VERSION" ]; then
-	touch .bashrc
+	touch "$HOME/.bashrc"
 	. "$HOME/.bashrc"
 fi
