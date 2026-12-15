@@ -18,19 +18,19 @@
 
 ---@type vim.lsp.Config
 return {
-  cmd = {
-    'luau-lsp',
-    'lsp',
-    '--definitions:@roblox=' .. vim.fn.expand("~/src/docs/roblox/globalTypes.d.luau"),
-    '--docs=' .. vim.fn.expand("~/src/docs/roblox/globalTypes-en-us.json"),
-  },
-  settings = {
-    ["luau-lsp"] = {
-      platform = {
-        type = "roblox"
-      }
-    }
-  },
-  filetypes = { 'luau' },
-  root_markers = { '.git' },
+	cmd = {
+		'luau-lsp',
+		'lsp',
+		'--definitions:@roblox=' .. vim.fn.expand("~/src/docs/roblox/globalTypes.d.luau"),
+		'--docs=' .. vim.fn.expand("~/src/docs/roblox/globalTypes-en-us.json"),
+	},
+	settings = {
+		["luau-lsp"] = {
+			platform = {
+				type = "roblox"
+			}
+		}
+	},
+	filetypes = { 'luau' },
+	root_markers = { '.git' },
 }

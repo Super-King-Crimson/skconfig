@@ -79,9 +79,3 @@ vim.o.scrolloff = 999
 -- h  = highlight search should not work in a .shada file
 -- sn = max size an item can be, in KB
 vim.o.shada = "%100,'100,/10,:100,@100,h,s100"
-
-require("skc.options.clipboard")
-require("skc.options.diagnostics")
-require("skc.options.neovide")
-require("skc.options.window_separation")
-require("skc.options.window_title")
