@@ -4,42 +4,31 @@ let v:this_session=expand("<sfile>:p")
 doautoall SessionLoadPre
 silent only
 silent tabonly
-cd ~/src
+cd ~
 if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
   let s:wipebuf = bufnr('%')
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +1 stabs.nvim/lua/stabs.lua
-badd +1 ~/.config/nvim/init.lua
-badd +2 ~/.config/nvim/lua/skc/plugins/stabs.lua
-badd +14 win.nvim/lua/winnvim.lua
-badd +619 ~/.config/nvim/external/win.nvim/lua/win.lua
-badd +1 ~/.config/nvim/external/win.nvim/lua/win/config.lua
+badd +1 .skconfig/COMMIT_EDITMSG
 argglobal
 %argdel
-edit win.nvim/lua/winnvim.lua
-wincmd t
-let s:save_winminheight = &winminheight
-let s:save_winminwidth = &winminwidth
-set winminheight=0
-set winheight=1
-set winminwidth=0
-set winwidth=1
+$argadd .skconfig/COMMIT_EDITMSG
+edit .skconfig/COMMIT_EDITMSG
 argglobal
-setlocal foldmethod=expr
-setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
+setlocal foldmethod=indent
+setlocal foldexpr=
 setlocal foldmarker={{{,}}}
 setlocal foldignore=#
 setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 14 - ((13 * winheight(0) + 14) / 29)
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 14
+keepjumps 1
 normal! 0
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
@@ -48,8 +37,6 @@ endif
 unlet! s:wipebuf
 set winheight=1 winwidth=20
 let &shortmess = s:shortmess_save
-let &winminheight = s:save_winminheight
-let &winminwidth = s:save_winminwidth
 let s:sx = expand("<sfile>:p:r")."x.vim"
 if filereadable(s:sx)
   exe "source " . fnameescape(s:sx)

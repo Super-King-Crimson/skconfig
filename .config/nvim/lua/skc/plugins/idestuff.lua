@@ -1,169 +1,185 @@
--- EACH TOOL SHOULD BE EITHER IN ENSURE INSTALLED OR EXTERNAL
--- if something fits into multiple categories, put it in any one it applies to
-local FORMATTERS_BY_FT = {
-  html = { "superhtml" },
-  css = { "prettier" },
-  luau = { "stylua" },
-  json = { "json-lsp" },
+local ensure_installed = {
+	-- servers
+	"lua-language-server",
+	"luau-lsp",
+	"rust-analyzer",
+	"css-variables-language-server",
+	"cssmodules-language-server",
+	"css-lsp",
+	"superhtml",
+	"clangd",
+	"typescript-language-server",
+	"roslyn",
+	"json-lsp",
+
+	-- linters
+	-- formatters
+	-- debuggers
+	"stylua",
 }
 
-local AUTOFORMAT_DISABLED_FT = {
-  c = true,
-  cpp = true,
-  json = true,
-  lua = true,
-  luau = true,
+local formatters_by_ft = {
+	html = { "superhtml" },
+	luau = { "stylua" },
+	json = { "json-lsp" },
 }
 
-local ENSURE_INSTALLED = {
-  servers = {
-    "lua-language-server",
-    "luau-lsp",
-    "rust-analyzer",
-    "css-variables-language-server",
-    "cssmodules-language-server",
-    "css-lsp",
-    "superhtml",
-    "clangd",
-    "typescript-language-server",
-    "roslyn",
-    "json-lsp",
-  },
-  linters = {},
-  formatters = {
-    "stylua",
-    "prettier",
-  },
-  debuggers = {},
-}
-
-local EXTERNAL = {
-  "godot-lsp",
+local no_format_on_save = {
+	c = true,
+	cpp = true,
+	json = true,
+	lua = true,
+	luau = true,
 }
 
 return {
-  {
-    "stevearc/conform.nvim",
-    event = { "BufWritePre" },
-    cmd = { "ConformInfo" },
-    keys = {
-      {
-        "<leader>wf",
-        function()
-          require("conform").format({ async = true, lsp_format = "fallback" })
-        end,
-        mode = "",
-        desc = "[W]rite buffer [F]ormatted",
-      },
-    },
-    opts = {
-      formatters_by_ft = FORMATTERS_BY_FT,
-      notify_on_error = false,
+	{
+		"stevearc/conform.nvim",
+		event = { "BufWritePre" },
+		cmd = { "ConformInfo" },
+		keys = {
+			{
+				"<leader>wf",
+				function()
+					require("conform").format({ async = true, lsp_format = "fallback" })
+				end,
+				mode = "",
+				desc = "[W]rite buffer [F]ormatted",
+			},
+		},
+		opts = {
+			formatters_by_ft = formatters_by_ft,
+			notify_on_error = false,
 
-      format_on_save = function(bufnr)
-        if AUTOFORMAT_DISABLED_FT[vim.bo[bufnr].filetype] then
-          return nil
-        else
-          return {
-            timeout_ms = 500,
-            lsp_format = "fallback",
-          }
-        end
-      end,
-    },
-  },
+			format_on_save = function(bufnr)
+				if no_format_on_save[vim.bo[bufnr].filetype] then
+					return nil
+				else
+					return {
+						timeout_ms = 500,
+						lsp_format = "fallback",
+					}
+				end
+			end,
+		},
+	},
 
-  {
-    "saghen/blink.cmp",
-    dependencies = { 'nvim-mini/mini.snippets' },
-    version = '*',
-    build = "cargo build --release",
-    opts = {
-      snippets = { preset = "mini_snippets" },
-      keymap = { preset = "default" },
-      cmdline = {
-        keymap = { preset = "inherit" },
-        completion = { menu = { auto_show = true } },
-      },
-      fuzzy = {
-        frecency = {
-          enabled = false
-        },
-        sorts = {
-          "exact",
-          "score",
-        },
-        implementation = "prefer_rust_with_warning"
-      },
-      appearance = { nerd_font_variant = 'mono' },
-      completion = { documentation = { auto_show = false } },
+	{
+		"saghen/blink.cmp",
+		version = '1.*',
+		opts = {
+			completion = {
+				accept = { auto_brackets = { enabled = false } },
+				menu = { auto_show = true },
+				keyword = { range = "full", },
+				documentation = {
+					auto_show = false
+				},
+				trigger = {
+					prefetch_on_insert = true,
+					show_in_snippet = false,
+					show_on_backspace_in_keyword = true,
+					show_on_backspace_after_accept = true,
+					show_on_keyword = true,
+					show_on_trigger_character = true,
+					show_on_blocked_trigger_characters = { ' ', '\n', '\t' },
+				},
+				list = {
+					selection = {
+						preselect = true,
+						auto_insert = false,
+					}
+				},
+			},
 
-      sources = {
-        default = { "lsp", "snippets", "buffer", "path" },
-        providers = {
-          lsp = {
-            score_offset = 10,
-          }
-        }
-      },
-    },
-  },
+			cmdline = {
+				completion = { menu = { auto_show = true }, },
+				keymap = { preset = "inherit" },
+			},
 
-  {
-    "WhoIsSethDaniel/mason-tool-installer.nvim",
-    dependencies = {
-      { "j-hui/fidget.nvim", opts = {} },
-      "mason-org/mason.nvim",
-    },
+			snippets = { preset = "mini_snippets" },
+			keymap = { preset = "default" },
+			fuzzy = {
+				frecency = {
+					enabled = false
+				},
+				sorts = {
+					"exact",
+					"score",
+				},
+				implementation = "prefer_rust_with_warning"
+			},
+			appearance = { nerd_font_variant = 'mono' },
 
-    config = function()
-      require("mason").setup({
-        registries = {
-          "github:mason-org/mason-registry",
-          "github:Crashdummyy/mason-registry",
-        },
-      })
+			sources = {
+				default = { "lsp", "snippets", "buffer", "path" },
+				providers = {
+					lsp = {
+						score_offset = 10,
+					}
+				}
+			},
+		},
+	},
 
-      -- all this to flatten
-      local targets = vim.iter(ENSURE_INSTALLED):map(function(_, tbl) return tbl end):totable()
-      require("mason-tool-installer").setup({ ensure_installed = vim.iter(targets):flatten():totable() })
+	{
+		"WhoIsSethDaniel/mason-tool-installer.nvim",
+		dependencies = {
+			"mason-org/mason.nvim",
+		},
 
-      local allLsp = {}
-      vim.list_extend(allLsp, ENSURE_INSTALLED.servers)
-      vim.list_extend(allLsp, EXTERNAL)
+		config = function()
+			require("mason").setup({
+				registries = {
+					"github:mason-org/mason-registry",
+					"github:Crashdummyy/mason-registry",
+				},
+				ui = {
+					icons = {
+						package_installed = "✓",
+						package_pending = "➜",
+						package_uninstalled = "✗",
+					},
+				},
+			})
 
-      vim.lsp.enable(allLsp)
-    end,
-  },
+			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
-  -- C# specific lspconfig because its so stupid :sob:
-  {
-    "seblyng/roslyn.nvim",
-    dependencies = {
-      { "khoido2003/roslyn-filewatch.nvim", opts = { preset = "unity" } },
-    },
+			--
+			for file in vim.iter(vim.fn.glob(vim.fs.joinpath(vim.fn.stdpath("config"), "lsp", "*"), nil, true)) do
+				vim.lsp.enable((vim.fn.fnamemodify(file, ":t:r")))
+			end
+		end,
+	},
 
-    opts = {
-      lock_target = true,
-      silent = true,
+	-- C# specific lspconfig because its so stupid :sob:
+	{
+		"seblyng/roslyn.nvim",
+		dependencies = {
+			{ "khoido2003/roslyn-filewatch.nvim", opts = { preset = "unity" } },
+		},
 
-      choose_target = function(targets)
-        if #targets == 1 then
-          return targets[1]
-        end
-      end,
-    },
+		opts = {
+			lock_target = true,
+			silent = true,
 
-    {
-      "ray-x/lsp_signature.nvim",
-      event = "InsertEnter",
-      opts = {
-        floating_window = false,
-        bind = true,
-        handler_opts = {
-          border = "rounded"
-        }
-      },
-    },
-  },
+			choose_target = function(targets)
+				if #targets == 1 then
+					return targets[1]
+				end
+			end,
+		},
+
+		{
+			"ray-x/lsp_signature.nvim",
+			event = "InsertEnter",
+			opts = {
+				floating_window = false,
+				bind = true,
+				handler_opts = {
+					border = "rounded"
+				}
+			},
+		},
+	},
 }
