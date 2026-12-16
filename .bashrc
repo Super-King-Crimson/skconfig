@@ -223,9 +223,19 @@ cdback() {
 }
 alias '..'=cdback
 
-# -R (allow color display, required to work with bat)
+# -f forces colorization for batcat, -R tells less to render colors
+# add '-S' argument to trim lines
 bat() {
-	batcat --color=always "$@" | less -R
+	local batcatpager="less -R"
+
+	for arg in "$@"; do
+		case "$arg" in
+			-S) batcatpager="less -RS";;
+			*);;
+		esac
+	done
+
+	batcat -f --style="header-filename,rule,numbers" --paging=always --pager="$batcatpager" "$@"
 }
 
 export CLIPBOARD="xclip -sel clipboard"
