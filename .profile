@@ -9,7 +9,7 @@
 
 # Launch bash if it isn't the current shell
 if [ -x /bin/bash ] && [ -z "$BASH_VERSION" ]; then
-	exec /bin/bash -l
+	exec /bin/bash -li
 fi
 
 # Source files
