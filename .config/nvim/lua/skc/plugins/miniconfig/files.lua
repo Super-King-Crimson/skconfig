@@ -1,8 +1,5 @@
-local IGNORE_FILES = {
-  "cs.meta",
-  "cs.uid",
-  "asset.meta",
-}
+-- edit in plugins/init.lua
+local IGNORE_FILES = _G.IGNORE_FILES
 
 local function miniFilter(fs_entry)
   for _, banned in ipairs(IGNORE_FILES) do

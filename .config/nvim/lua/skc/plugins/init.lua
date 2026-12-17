@@ -3,7 +3,13 @@
 if LAZY_INITIALIZED then return {} end
 LAZY_INITIALIZED = true
 
--- set these before everything else so lazy keymaps and fonts work
+-- set these before everything else so lazy keymaps, fonts, and plugins work
+_G.IGNORE_FILES = {
+  "cs.meta",
+  "cs.uid",
+  "asset.meta",
+}
+
 vim.g.have_nerd_font = true
 
 vim.g.mapleader = " "
