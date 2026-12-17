@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+DEFAULT_SESSION_NAME='main'
+DEFAULT_ATTACH_OPTS='active-pane,ignore-size'
+
+kitty --hold bash -lc "$(cat << EOF
+tmux new-session -s $DEFAULT_SESSION_NAME -f $DEFAULT_ATTACH_OPTS &> /dev/null
+
+# if error, then session already exists. create a new window in it and attach
+if [ \$? -ne 0 ]; then
+	tmux attach-session -t $DEFAULT_SESSION_NAME: -f $DEFAULT_ATTACH_OPTS \; new-window
+fi
+\n
+EOF
+)"
