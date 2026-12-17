@@ -49,7 +49,8 @@ export GPG_TTY=$(tty)
 export LESSCHARSET="utf-8"
 
 # man with nvim
-export MANPAGER="sh -c 'nvim +Man!'"
+# bar to chain commands, using ANSI C quoting to put multiple single quotes
+export MANPAGER='nvim +Man!'
 
 # I alt+f4 out of windows so much so i'm writing every command
 export PROMPT_COMMAND="history -a"
@@ -57,8 +58,10 @@ export PROMPT_COMMAND="history -a"
 
 
 ### Only continue if not running interactively
-# undo lazy loading so login shells can get all the goodies
-case $- in *i*) ;; *) return ;; esac
+case $- in
+	*i*);;
+	*) return;;
+esac
 
 
 
