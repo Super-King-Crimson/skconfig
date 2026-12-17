@@ -265,14 +265,14 @@ run() {
 
 
 ### External functions
-bash_scripts_path="$HOME/.bash_scripts"
+bash_scripts_path="$HOME/bash_scripts"
 # checks if any scripts exist under this glob and if not returns an error code (which fails the if)
 if compgen -G "$bash_scripts_path/*.bash" >/dev/null; then
 	for script in "$bash_scripts_path"/*.bash; do
 		builtin source "$script"
 	done
 else 
-	echo "Hey where'd your scripts go"
+	echo "Hey where'd your scripts go" >&2
 fi
 
 # --- SAFEME ALIASES (START) ---
