@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 DEFAULT_SESSION_NAME='main'
-DEFAULT_ATTACH_OPTS='active-pane,ignore-size'
+DEFAULT_ATTACH_OPTS='active-pane'
 
 kitty --hold bash -lc "$(cat << EOF
 tmux new-session -s $DEFAULT_SESSION_NAME -f $DEFAULT_ATTACH_OPTS &> /dev/null
