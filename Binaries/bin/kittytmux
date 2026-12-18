@@ -9,6 +9,5 @@ tmux new-session -s $DEFAULT_SESSION_NAME -f $DEFAULT_ATTACH_OPTS &> /dev/null
 if [ \$? -ne 0 ]; then
 	tmux attach-session -t $DEFAULT_SESSION_NAME: -f $DEFAULT_ATTACH_OPTS \; new-window
 fi
-\n
 EOF
 )"
