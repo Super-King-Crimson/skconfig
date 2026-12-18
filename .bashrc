@@ -1,11 +1,14 @@
 ### PATH
 # for npm i -g installs (and node) being available globally without doing any bs
 # will be written to by .bashrc, which is why we export it
-export NVM_BINPATH="$HOME/.nvmbin"
+export NVM_DIR="$HOME/.nvm"
 
-# -s checks if file has data
-if [ -s "$NVM_BINPATH" ] ; then
-	export PATH="$(cat "$NVM_BINPATH"):$PATH"
+if [ -d "$NVM_DIR" ] ; then
+	for bin in $NVM_DIR/versions/node/*; do
+		if [ -d "$bin/bin" ] ; then
+			export PATH="$bin/bin:$PATH"
+		fi
+	done
 fi
 
 mkdir -p "$HOME/.local/bin"
@@ -31,8 +34,6 @@ export nts="$HOME/Documents/notes"
 export bin="$HOME/.local/bin"
 export auto="$HOME/.config/autostart"
 mkdir -p $dt $dl $dc $pc $vd $as $bn $pb $mo $so $va $nts $bin $auto
-
-
 
 if [ -e /mnt/c ]; then
 	export win="/mnt/c/Users/skc"
@@ -66,7 +67,6 @@ esac
 
 
 ### Lazy loads
-export NVM_DIR="$HOME/.nvm"
 
 nvm () { __lazy_nvm nvm "$@"; }
 node () { __lazy_nvm node "$@"; }
@@ -79,11 +79,6 @@ __lazy_nvm() {
 	# load nvm
 	[ -s "$NVM_DIR/nvm.sh" ] && builtin source "$NVM_DIR/nvm.sh"
 	[ -s "$NVM_DIR/bash_completion" ] && builtin source "$NVM_DIR/bash_completion"
-
-	# store the default nvm binpath so we can attach it to our $PATH in a non-interactive session
-	# see .profile for implementation
-	dirname $(nvm which default) > "$NVM_BINPATH"
-	unset NVM_BINPATH
 
 	# Instantly execute whatever command initiated the trigger block
 	$@

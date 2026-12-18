@@ -100,14 +100,13 @@ sudo apt install gnupg curl wget tmux openssh-server openssh-client sshfs gcc ma
 
 ## Node Version Manager
 ```bash
-wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 - Then, to install:
 ```bash
-nvm install node && nvm alias default node
+nvm install node
 npm install -g --allow-scripts=tree-sitter-cli tree-sitter-cli
 ```
-- To fully set this up, run `nvm`, close your shell, open it, and run `nvm` again.
 
 ## safe-rm
 ```bash
@@ -140,11 +139,6 @@ java -Xms2G -Xmx2G -jar server.jar --nogui
 curl -fsSL https://packages.playit.gg/install.sh | bash
 ```
 
-## Rust
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-```
-
 ## Rokit
 ```bash
 wget -qO- https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
@@ -154,7 +148,7 @@ wget -qO- https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.
 - https://learn.microsoft.com/en-us/dotnet/core/install/linux
 
 ## Godot
-- Go [here](https://github.com/godotengine/godot/releases/tag/4.8-stable) to get the latest version of Godot, `cd` to the directory it's in, then run this:
+- Go [here](github.com/godotengine/godot/releases/latest) to get the latest version of Godot, `cd` to the directory it's in, then run this:
 ```bash
 unzip Godot*
 rm Godot*.zip
@@ -225,6 +219,8 @@ ui.key.menuAccessKey = 0
 ```bash
 echo export MOZ_USE_XINPUT2=1 | sudo tee /etc/profile.d/use-xinput2.sh 
 ```
+
+
 
 # Goodies
 - This is for the more complicated stuff. Dualbooting, encryption, all that jazz.
@@ -643,6 +639,10 @@ Proton Options > Proton version: anything
     - Replaced by kitty
 - input remapper
     - replaced with keyd, wasn't working on kde
+- Rust
+    - Yeah this is useless and compiling takes forever
+
+
 
 # TODO
 ### Optional: Encrypting over a drive in use (LUKS)
