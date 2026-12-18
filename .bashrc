@@ -237,16 +237,31 @@ bat() {
 }
 
 export CLIPBOARD="xclip -sel clipboard"
-if [[ -n "$WSL_DISTRO_NAME" ]]; then
+export CLIPBOARD_METHOD="xclip"
+if [ ! -z "$TMUX" ]; then
+	CLIPBOARD='tmux load-buffer -w -'
+	CLIPBOARD_METHOD="tmux"
+elif [ ! -z "$SSH_CONNECTION" ]; then
+	CLIPBOARD='printf "\033]52;c;%s\a" "$(base64 -w 0)"'
+	CLIPBOARD_METHOD="OSC52"
+elif [ ! -z "$WSL_DISTRO_NAME" ]; then
 	CLIPBOARD='clip.exe'
+	CLIPBOARD_METHOD="clip.exe"
 fi
 
 clip() {
 	# prints to the terminal
-	tee /dev/tty | eval $CLIPBOARD
-	printf '\n^^^\nCopied to clipboard.\n'
+	(
+		set -euo pipefail
+		tee /dev/tty | $CLIPBOARD
+	)
+
+	if [ $? -eq 0 ]; then
+		printf '\n^^^\nCopied to clipboard. (used %s)\n' "$CLIPBOARD_METHOD"
+	else
+		printf 'Failed to copy to the clipboard. (used %s)\n' "$CLIPBOARD_METHOD"
+	fi
 }
-alias copy="clip"
 
 skconfig() {
 	git --git-dir="$HOME"/.skconfig --work-tree="$HOME" "$@"
