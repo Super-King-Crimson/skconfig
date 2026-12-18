@@ -125,6 +125,8 @@ return {
 	{
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
 		dependencies = {
+			-- unobtrusive lsp notifications
+			{ "j-hui/fidget.nvim", opts = {}, },
 			"mason-org/mason.nvim",
 		},
 
@@ -145,7 +147,7 @@ return {
 
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
-			--
+			-- enable all lsp configs in lsp dir
 			for file in vim.iter(vim.fn.glob(vim.fs.joinpath(vim.fn.stdpath("config"), "lsp", "*"), nil, true)) do
 				vim.lsp.enable((vim.fn.fnamemodify(file, ":t:r")))
 			end

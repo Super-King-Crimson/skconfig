@@ -1,6 +1,5 @@
 return {
 	"rcarriga/nvim-notify",
-	dependencies = { "mrded/nvim-lsp-notify", },
 	config = function()
 		require("notify").setup({
 			background_colour = "#000000",
@@ -13,17 +12,14 @@ return {
 				WARN = ""
 			},
 			level = 0,
+			render = "minimal",
 			stages = "slide",
 			time_formats = {
-				notification = "%T",
+				notification = "%t",
 				notification_history = "%FT%T"
 			},
 			timeout = 100,
 			top_down = false,
-		})
-
-		require('lsp-notify').setup({
-			notify = require("notify")
 		})
 
 		vim.notify = require("notify")

@@ -10,14 +10,17 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +644 README.md
+badd +7 .config/nvim/init.lua
+badd +1 .skconfig/COMMIT_EDITMSG
+badd +60 .config/nvim/lua/skc/plugins/idestuff.lua
+badd +15 .config/nvim/lua/skc/plugins/notify.lua
 argglobal
 %argdel
-$argadd README.md
-edit README.md
+edit .config/nvim/lua/skc/plugins/notify.lua
 argglobal
+balt .config/nvim/lua/skc/plugins/idestuff.lua
 setlocal foldmethod=expr
-setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
+setlocal foldexpr=v:lua.vim.lsp.foldexpr()
 setlocal foldmarker={{{,}}}
 setlocal foldignore=#
 setlocal foldlevel=99
@@ -26,12 +29,16 @@ setlocal foldnestmax=20
 setlocal foldenable
 1
 sil! normal! zo
-let s:l = 224 - ((15 * winheight(0) + 15) / 31)
+3
+sil! normal! zo
+4
+sil! normal! zo
+let s:l = 15 - ((14 * winheight(0) + 14) / 29)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 224
-normal! 0
+keepjumps 15
+normal! 029|
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf
