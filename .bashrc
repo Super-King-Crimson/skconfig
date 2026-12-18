@@ -183,10 +183,10 @@ fi
 
 ### Aliases and functions
 alias mv='mv -i'
-alias ls='command ls --color=auto -AF'
-alias la='command ls --color=auto -aF'
-alias l='command ls --color=auto -F'
-alias ll='command ls -alhF'
+alias l='command ls --group-directories-first --color=auto -F'
+alias ls='l -A'
+alias la='l -a'
+alias ll='l -alh'
 alias cp='cp -ir'
 alias d='cd'
 alias v='nvim'

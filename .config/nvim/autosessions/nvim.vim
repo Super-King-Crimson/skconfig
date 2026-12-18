@@ -13,7 +13,7 @@ set shortmess+=aoO
 badd +9 ~/.config/nvim/init.lua
 badd +1 ~/.lesskey
 badd +1 ~/.config/nvim/lua/skc/commands/autosession.lua
-badd +7 lua/autosession/init.lua
+badd +16 lua/autosession/init.lua
 badd +1 ~/.config/nvim/lua/skc/keymaps.lua
 badd +5 ~/.config/nvim/lua/skc/plugins/notify.lua
 badd +147 ~/.config/nvim/lua/skc/plugins/idestuff.lua
@@ -65,11 +65,11 @@ sil! normal! zo
 sil! normal! zo
 74
 sil! normal! zo
-let s:l = 4 - ((3 * winheight(0) + 15) / 30)
+let s:l = 16 - ((13 * winheight(0) + 14) / 28)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 4
+keepjumps 16
 normal! 02|
 tabnext
 edit lua/autosession/utils/logger.lua
@@ -87,13 +87,13 @@ setlocal foldenable
 sil! normal! zo
 34
 sil! normal! zo
-let s:l = 10 - ((9 * winheight(0) + 14) / 28)
+let s:l = 23 - ((13 * winheight(0) + 14) / 28)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 10
+keepjumps 23
 normal! 037|
-tabnext 2
+tabnext 3
 set stal=1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf
