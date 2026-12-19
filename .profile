@@ -8,8 +8,9 @@
 # umask 022
 
 # Launch bash if it isn't the current shell
-if [ -x /bin/bash ] && [ -z "$BASH_VERSION" ]; then
-	exec /bin/bash -li
+if command -v bash &>/dev/null && [ -z "$BASH_VERSION" ]; then
+	exec bash -li
+	exit
 fi
 
 # Source files

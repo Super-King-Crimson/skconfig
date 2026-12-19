@@ -1,8 +1,31 @@
 ### PATH
-# for npm i -g installs (and node) being available globally without doing any bs
-# will be written to by .bashrc, which is why we export it
-export NVM_DIR="$HOME/.nvm"
+SKC_BASH_HOME=$(cd $(dirname ${BASH_SOURCE[0]}) &>/dev/null && pwd)
 
+### Exports
+export dt="$SKC_BASH_HOME/Desktop"
+export dl="$SKC_BASH_HOME/Downloads"
+export dc="$SKC_BASH_HOME/Documents"
+export pc="$SKC_BASH_HOME/Pictures"
+export vd="$SKC_BASH_HOME/Videos"
+export as="$SKC_BASH_HOME/Assets"
+export bn="$SKC_BASH_HOME/Binaries"
+export mo="$SKC_BASH_HOME/Mount"
+export so="$SKC_BASH_HOME/src"
+export va="$SKC_BASH_HOME/Vault.enc"
+export rc="${BASH_SOURCE[0]}"
+export ram="/dev/shm/$(whoami)"
+export nts="$SKC_BASH_HOME/Documents/notes"
+export bin="$SKC_BASH_HOME/.local/bin"
+export nul="/dev/null"
+export auto="$SKC_BASH_HOME/.config/autostart"
+
+# TODO: make this get home directory of local windows user. i know its possible
+if [ -e /mnt/c ]; then
+	export win="/mnt/c/Users"
+fi
+
+# for npm i -g installs (and node) being available globally without doing any bs
+export NVM_DIR="$SKC_BASH_HOME/.nvm"
 if [ -d "$NVM_DIR" ] ; then
 	for bin in $NVM_DIR/versions/node/*; do
 		if [ -d "$bin/bin" ] ; then
@@ -11,46 +34,51 @@ if [ -d "$NVM_DIR" ] ; then
 	done
 fi
 
-mkdir -p "$HOME/.local/bin"
-mkdir -p "$HOME/Binaries/bin"
-export PATH="$HOME/Binaries/bin:$HOME/.local/bin:$PATH"
+mkdir -p "$SKC_BASH_HOME/.local/bin"
+mkdir -p "$SKC_BASH_HOME/Binaries/bin"
+export PATH="$SKC_BASH_HOME/Binaries/bin:$SKC_BASH_HOME/.local/bin:$PATH"
 
-
-
-### Exports
-export dt="$HOME/Desktop"
-export dl="$HOME/Downloads"
-export dc="$HOME/Documents"
-export pc="$HOME/Pictures"
-export vd="$HOME/Videos"
-export as="$HOME/Assets"
-export bn="$HOME/Binaries"
-export pb="$HOME/Public"
-export mo="$HOME/Mount"
-export so="$HOME/src"
-export rc="$HOME/.bashrc"
-export va="$HOME/Vault"
-export nts="$HOME/Documents/notes"
-export bin="$HOME/.local/bin"
-export auto="$HOME/.config/autostart"
-mkdir -p $dt $dl $dc $pc $vd $as $bn $pb $mo $so $va $nts $bin $auto
-
-if [ -e /mnt/c ]; then
-	export win="/mnt/c/Users/skc"
+if [ "$HOME" != "$SKC_BASH_HOME" ]; then
+	mkdir -p "$HOME/.local/bin"
+	export PATH="$HOME/.local/bin:$PATH"
 fi
 
-export EDITOR="env XDG_CONFIG_HOME=$HOME/.config XDG_DATA_HOME=$HOME/.local/share XDG_STATE_HOME=$HOME/.local/state XDG_CACHE_HOME=$HOME/.cache $(which nvim)"
+export EDITOR="vi"
+if [ -d "$SKC_BASH_HOME/.config/nvim" ] && command -v nvim &>/dev/null; then
+	cat << EOF > "$SKC_BASH_HOME/.bash_editor"
+XDG_CONFIG_HOME=$SKC_BASH_HOME/.config
+XDG_DATA_HOME=$SKC_BASH_HOME/.local/share
+XDG_STATE_HOME=$SKC_BASH_HOME/.local/state
+XDG_CACHE_HOME=$SKC_BASH_HOME/.cache
+$(which nvim) "\$@"
+EOF
+
+	EDITOR="bash -li $SKC_BASH_HOME/.bash_editor"
+fi
+
 export VISUAL="$EDITOR"
 export SUDO_EDITOR="$EDITOR"
 export TERMINAL="kitty"
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 export GPG_TTY=$(tty)
 
+export CLIPBOARD="xclip -sel clipboard"
+export CLIPBOARD_METHOD="xclip"
+if [ ! -z "$TMUX" ]; then
+	CLIPBOARD='tmux load-buffer -w -'
+	CLIPBOARD_METHOD="tmux"
+elif [ ! -z "$SSH_CONNECTION" ]; then
+	CLIPBOARD='printf "\033]52;c;%s\a" "$(base64 -w 0)"'
+	CLIPBOARD_METHOD="OSC52"
+elif [ ! -z "$WSL_DISTRO_NAME" ]; then
+	CLIPBOARD='clip.exe'
+	CLIPBOARD_METHOD="clip.exe"
+fi
+
 # make less display nerdfont shit
 export LESSCHARSET="utf-8"
 
 # man with nvim
-# bar to chain commands, using ANSI C quoting to put multiple single quotes
 export MANPAGER='nvim +Man!'
 
 # I alt+f4 out of windows so much so i'm writing every command
@@ -100,7 +128,7 @@ shopt -s globstar
 shopt -s checkwinsize
 shopt -s histappend
 
-# dollar signs for cd shortcuts
+# dollar signs for variables even when cd
 shopt -u cdable_vars
 
 # case insensitive autocomplete
@@ -129,7 +157,7 @@ set_PS1() {
 	local host1="11yochild"
 	local host2="superkingcraptop"
 
-	local host=$(hostname)
+	local host="$HOSTNAME"
 
 	if [[ $host == $host1 ]] ; then
 		username_color=$boldcyan
@@ -153,6 +181,7 @@ set_PS1() {
 		return
 	fi
 
+	# ${var:+___} means insert ___ if var is set
 	PS1="${username_color}\u${hostname_color}${host:+ [$host]} ${directory_color}\w ${tail_color}${prompt} ${reset}"
 }
 set_PS1
@@ -189,7 +218,7 @@ alias la='l -a'
 alias ll='l -alh'
 alias cp='cp -ir'
 alias d='cd'
-alias v='nvim'
+alias e=$EDITOR
 alias quit='exit'
 alias ':q'="exit"
 # use --level to control maxdepth
@@ -221,34 +250,6 @@ cdback() {
 }
 alias '..'=cdback
 
-# -f forces colorization for batcat, -R tells less to render colors
-# add '-S' argument to trim lines
-bat() {
-	local batcatpager="less -R"
-
-	for arg in "$@"; do
-		case "$arg" in
-			-S) batcatpager="less -RS";;
-			*);;
-		esac
-	done
-
-	batcat -f --style="header-filename,rule,numbers" --paging=always --pager="$batcatpager" "$@"
-}
-
-export CLIPBOARD="xclip -sel clipboard"
-export CLIPBOARD_METHOD="xclip"
-if [ ! -z "$TMUX" ]; then
-	CLIPBOARD='tmux load-buffer -w -'
-	CLIPBOARD_METHOD="tmux"
-elif [ ! -z "$SSH_CONNECTION" ]; then
-	CLIPBOARD='printf "\033]52;c;%s\a" "$(base64 -w 0)"'
-	CLIPBOARD_METHOD="OSC52"
-elif [ ! -z "$WSL_DISTRO_NAME" ]; then
-	CLIPBOARD='clip.exe'
-	CLIPBOARD_METHOD="clip.exe"
-fi
-
 clip() {
 	# prints to the terminal
 	(
@@ -273,17 +274,31 @@ run() {
 	nohup "$@" &>/dev/null &
 }
 
+# -f forces colorization for batcat, -R tells less to render colors
+# add '-S' argument to trim lines
+bat() {
+	local batcatpager="less -R"
 
-### External functions
-bash_scripts_path="$HOME/bash_scripts"
-# checks if any scripts exist under this glob and if not returns an error code (which fails the if)
-if compgen -G "$bash_scripts_path/*.bash" >/dev/null; then
-	for script in "$bash_scripts_path"/*.bash; do
-		builtin source "$script"
+	for arg in "$@"; do
+		case "$arg" in
+			-S) batcatpager="less -RS";;
+			*);;
+		esac
 	done
-else 
-	echo "Hey where'd your scripts go" >&2
-fi
+
+	batcat -f --style="header-filename,rule,numbers" --paging=always --pager="$batcatpager" "$@"
+}
+
+
+### Bash scripts
+bash_scripts_path="$SKC_BASH_HOME/bash_scripts"
+for script in $bash_scripts_path/*.bash; do
+	if [ -f "$script" ]; then
+		builtin source "$script"
+	else
+		echo Failed to load $script >&2
+	fi
+done
 
 # --- SAFEME ALIASES (START) ---
 if [ -f /usr/local/bin/safe-rm ]; then
