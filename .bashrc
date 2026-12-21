@@ -255,7 +255,7 @@ clip() {
 	(
 		set -euo pipefail
 		tee /dev/tty | $CLIPBOARD
-	)
+	) >&1
 
 	if [ $? -eq 0 ]; then
 		printf '\n^^^\nCopied to clipboard. (used %s)\n' "$CLIPBOARD_METHOD"
@@ -289,6 +289,14 @@ bat() {
 	batcat -f --style="header-filename,rule,numbers" --paging=always --pager="$batcatpager" "$@"
 }
 
+tmux() {
+	if [ $# -eq 0 ]; then
+		"$(which tmux)" new -As main
+		return 0
+	fi
+
+	"$(which tmux)" "$@"
+}
 
 ### Bash scripts
 bash_scripts_path="$SKC_BASH_HOME/bash_scripts"
