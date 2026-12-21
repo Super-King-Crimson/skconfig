@@ -2,39 +2,66 @@
 - Hey there! These are my dotfiles :)
     - second iteration because i accidentally leaked my personal email on the other one :skull:
 - I've actually gone to special lengths to make my config easy to understand, beginner friendly, and quick to setup on a new device.
-- This guide assumes you are using ***Debian***, but most stuff should work for all linux distros.
+- This guide assumes you are using ***Debian***, but most stuff should work for all Linux distributions.
 
 ## Features
-- Neovim config to emulate an IDE with intuitive controls
-- WSL compatibility
-- tons of `bash` aliases and functions
-- [kitty](https://sw.kovidgoyal.net/kitty/) config that seamlessly links to neovim
+- A [neovim](https://neovim.io/) config to emulate an IDE with intuitive controls
+- Sensible [tmux](https://github.com/tmux/tmux/wiki) binds
+- A [kitty](https://sw.kovidgoyal.net/kitty/) config on top of it for terminal hyperplexing
+- Compatibility with [Windows Subsystem for Linux](https://learn.microsoft.com/en-us/windows/wsl/about)
+- Tons of [bash](<https://en.wikipedia.org/wiki/Bash_(Unix_shell)>) aliases and functions
 - [keyd](https://github.com/rvaiya/keyd) binds
-- Useful scripts (see the `Binaries` folder)
-- Encryption guide with TPM2.0 (seamless like Windows!)
+- Useful scripts, including things to link all these different programs together (see the `Binaries` folder)
+- General purpose encryption using GnuPG
+- TODO: Disk encryption guide with TPM2.0 (seamless like Windows)
 - Tons of other [goodies](#goodies)!
+
 ---
+
 - My goal is to make my configuration understandable and easy to reinstall.
 - Feel free to snoop around! Take what you like, leave what's stupid.
 
 # Getting Started
-## Optional: barebones Debian setup
-- If you are setting up a Debian server or otherwise have a barebones install without internet or other packages, we have extra work to do.
-- This assumes you are logged in as root (`sudo -i` or `su -`).
+- To quickly download and install these dotfiles onto your own system, run the following:
+```bash
+cd
+git clone --no-checkout https://github.com/Super-King-Crimson/skconfig.git
+mv skconfig/.git ./
+/bin/rm -rf skconfig
+git reset --hard HEAD
+mv .git .skconfig
+exec bash -li
+```
+- Alternatively, you can simply `git clone` this repo, copying whatever you like into your own home directory.
+
+# Downloads and Installations
+## Optional: barebones install
+- If you are setting up a minimal install without internet, `gpg`, `sudo`, or other essential packages, we have some extra work to do.
 
 ### Internet
-- First we gotta find the name linux gave to our wifi chip (its ***Network Interface Name***):
+- This section assumes you are logged in as root (`sudo -i` or `su -`).
+- First we gotta find the name Linux gave to our wifi chip (its ***Network Interface Name***):
 ```bash
 ip link show
 ```
 - It should start with a w.
-- Now, we gotta connect to the internet. In debian that's controlled with `/etc/network/interfaces`
-- Ensure this is in the file:
-```
+- Now, we gotta connect to the internet.
+- In Debian that's controlled with `/etc/network/interfaces`, but your distro might have an easier way to do this.
+- Let's use `nano` to edit this file:
+```bash
+# a basic text editor that's in your terminal.
+# arrow keys to move around, Alt-u to undo, Ctrl-s to save, Ctrl-x to quit.
+apt install nano
+
+nano /etc/network/interfaces
+
+# Ensure that everything in between the quotes is in the file
+echo "
 allow-hotplug <INTERFACE-NAME>
 iface <INTERFACE-NAME> inet dhcp
     wpa-ssid <WIFI-CONNECTION-NAME>
     wpa-psk <WIFI-PASSWORD-HERE>
+" &>/dev/null
 ```
 - Now apply your changes by bringing the network interface down and up again.
 ```bash
@@ -43,47 +70,181 @@ ifup <INTERFACE-NAME>
 ```
 
 ### Essential Packages
-- Let's grab some packages we may not have:
+- Let's grab some packages we might not have:
 ```bash
-apt install sudo tmux curl wget git gnupg -y
+apt install curl wget git gnupg -y
+
+# technically tmux and sudo are optional. i cant live without them tho
+apt install tmux sudo -y
+
+# If on Debian, install network-manager, which includes nmtui.
+# nmtui allows you to connect to wifi graphically and as non-root users
+apt install network-manager -y
 ```
 
 ### Setting up sudo
-- Now we gotta make sudo work for non-root users.
-    - If you haven't already, run `adduser <USERNAME>` to create a non-root user.
+- By default, Debian has you create a root user and an unprivileged user, and to do administrative tasks (like installing a program system wide or editing system configuration files) you must first switch to the root user by doing `su -` and then `logout` once you're done.
+- While some people may prefer this, I prefer the Linux Mint/Ubuntu way, where there is no root user and you can give certain users access to the `sudo` command, which allows you to run a command as root with your password.
+    - By the way, you can use `useradd` on Debian (and `adduser` on Arch and some other systems) to create a new user.
+
+#### Giving a user sudo access
+- On Debian and Debian-based distros, the group for privileged users is called `sudo`. Let's give any user in the `sudo` group access to the `sudo` command.
 ```bash
-groupadd sudo
-usermod -aG sudo skc # replace with <USERNAME>
-```
-- Now, run `visudo` and ensure this line is in the file, uncommented.
-```
+visudo
+
+# ensure that what's between the quotes is in the file.
+# if there is a # behind it, DELETE IT!
+echo "
 %sudo ALL=(ALL:ALL) ALL
+" &>/dev/null
 ```
-- Now ensure the user you create actually has the ability to execute commands as sudo.
-- Log in as the user by doing `su <USERNAME>`, then execute a sudo command.
-- If it succeeds, go ahead and lock the root account. We don't need it anymore (use `sudo -i` to login as root instead)!
+- Now you can give your non-root user administrative access by adding them to the `sudo` group.
 ```bash
-sudo passwd -l root
-logout
+usermod -aG sudo <USERNAME>
 ```
 
-# Downloads and Installations
-- To quickly download and install these dotfiles, run the following:
+#### Locking the root account
+- `sudo` has a great feature: if for any reason you need to login as root, you can run `sudo -i` and input your password.
+- This means we can lock the root account forever and pretend it doesn't even exist!
+- However, before we do this, we should verify that we can actually use sudo. If for some reason we can't, we won't be able to do administrative tasks.
+- To verify we have sudo access on an account, log into it:
 ```bash
-cd
-git clone --no-checkout https://github.com/Super-King-Crimson/skconfig.git
-mv skconfig/.git ./
-/bin/rm -rf skconfig
-git reset --hard HEAD
-mv .git .skconfig
+su <USERNAME>
 ```
-- Now restart your shell.
+- Once you're logged in, attempt to use sudo for something:
+```bash
+# for example: log back into root using sudo -i!
+sudo -i
+```
+- This should work. Now we can lock the root account:
+```bash
+sudo passwd -l root
+```
+
+### Setting up GnuPG
+- GPG (Gnu Privacy Guard) is Linux's encryption and signing tool. If you care about privacy and security, you should set up your GPG keys so that encryption is a seamless experience.
+- Encryption is quite simple:
+    - Create a public and private key pair.
+    - Keep the private key on your computer.
+    - Send the public key to anyone you want to be able to send encrypted messages to you.
+    - Ask people for their GPG public keys so that you can send encrypted messages to them.
+
+#### Optional: Setting up pinentry-tty
+- For security reasons, `gpg` itself does not ask for your password. Instead, it runs a different program on your computer (called a ***pinentry program***) that prompts you for a password and feeds it directly to `gpg`.
+    - If for some reason you want to see what pinentry program you are using currently, run:
+```bash
+realpath $(which pinentry)
+```
+- I'd recommend switching whatever pinentry you have out for `pinentry-tty`, because It Just Works (TM).
+- Get it with your package manager or [build it from source](https://gnupg.org/ftp/gcrypt/pinentry/):
+```bash
+# obviously im gonna use the package manager. i hate compiling code
+sudo apt install pinentry-tty -y
+```
+- Assuming you used your package manager, we have to find where `pinentry-tty` lives on our computer. Run `which pinentry-tty` and take note of the path.
+- Now let's configure `gpg`:
+```bash
+# create gpg's configuration directory
+mkdir -p ~/.gnupg
+
+# make it so only the owner of the folder (you!) can open this directory
+# if you want to learn more look up 'linux file permissions' or run 'man chmod' in a terminal
+chmod 700 ~/.gnupg
+
+# this automatically puts the output of `which pinentry-tty` at the end of this file
+which pinentry-tty >> ~/.gnupg/gpg-agent.conf
+
+nano ~/.gnupg/gpg-agent.conf
+# you know the drill.
+echo "
+pinentry-program <PATH-TO-PINENTRY-TTY>
+" &>/dev/null
+```
+- Save and exit, then restart gpg with `gpgconf --kill gpg-agent`. You're good! Let's make some keys.
+
+#### Creating your keypair
+- Simply run `gpg --full-generate-key` and follow the prompts.
+- If you don't know what something means, simply accept the default option by clicking Enter.
+    - When it asks you to put in your name and email, I put my name as my username (skc) and my email as key@myusername (key@skc)
+        - You don't have to do this. I just don't want anyone with my key to know my email (your email is used as the key id)
+    - The password for your gpg private key doesn't have to be very secure, because it's supposed to stay on your computer.
+- Once you've finished the prompts, you can see them by running `gpg --list-keys` and `gpg --list-secret-keys`.
+
+#### Exporting your keys to send them to people
+- To get the text representation of your public key, run:
+```bash
+gpg --export <KEY-ID>
+```
+- Get pranked! This doesn't work; it'll just do weird stuff to your terminal.
+- That's because `gpg` outputs raw binary, which is not human readable and can't be reliably sent over email.
+- To get the ASCII, email-safe representation of any gpg message, add the `--armor` flag:
+```bash
+gpg --armor --export <KEY-ID>
+```
+- You can also redirect the output to a file you can send to people using `>`:
+```bash
+# asc file extension stands for ascii armor
+gpg --armor --export <KEY-ID> > my-key.asc
+```
+- You can even export your secret key and save it to a flash drive:
+```bash
+# make sure to name it something different. you don't wanna accidentally send it to someone!
+gpg --armor --export-secret-keys <KEY-ID> > my-secret-key.asc
+```
+
+#### Importing gpg keys
+- To import a gpg key that someone sent you, simply run:
+```bash
+gpg --import other-key.asc
+```
+- This also works for private keys, however you must also input the password on the key.
+- If this key is your own, you can set it to the ultimate level of trust (which just tells gpg to shut up for some commands i don't even really understand it):
+```bash
+gpg --edit-key <KEY-ID>
+# type 'trust'
+# type '5' (for ultimate level of trust)
+```
+- You can also trust other people's keys so gpg shuts up for them by running:
+```bash
+gpg --lsign-key <KEY-ID>
+```
+
+#### Basic encryption guide
+- Now that you have some keys on your computer, let's send some messages!
+- Encrypt a file to be read by the owner of `<KEY-ID>` by doing:
+```bash
+# --encrypt can be shortened to -e
+# --armor can be shortened to -a
+# you don't have to provide -o, by default it is <FILE-TO-ENCRYPT>.asc (--armor) or <FILE-TO-ENCRYPT>.gpg (no --armor)
+gpg --encrypt --armor -r <KEY-ID> -o <OUTPUT-FILE> <FILE-TO-ENCRYPT>
+```
+- You can repeat `-r` as many times as you want, if you want a file that can be decrypted by multiple keys.
+- You can even just make a file that is encrypted with just a password with the `--symmetric` flag:
+```bash
+# --symmetric can be shortened to -c
+gpg --symmetric -a -o <OUTPUT-FILE> <FILE-TO-ENCRYPT>
+```
+- In either case, to decrypt a file just use `--decrypt`. If any of your keys unlock the file, it will do it automatically, otherwise it will ask you for a password if it was encrypted with a password.
+```bash
+# --decrypt can be shortened to -d
+# if you omit > <OUTPUT-FILE>, will just write it directly into your terminal
+gpg --decrypt > <OUTPUT-FILE>
+```
+- To learn more about `gpg` (and there's a lot to learn), run:
+```bash
+man gpg
+```
 
 ## APT packages
 - First, add `contrib non-free` to your repository in `/etc/apt/sources.list`
-```
+```bash
+nano /etc/apt/sources.list
+
+# ensure this is in the file
+echo "
 deb ... <DEBIAN-VERSION> main contrib non-free ...
 deb-src ... <DEBIAN-VERSION> main contrib non-free ...
+" &>/dev/null
 ```
 - Then, enable i386 architecture:
 ```bash
@@ -98,17 +259,33 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install gnupg curl wget tmux openssh-server openssh-client sshfs gcc make clang unzip zip bat eza ripgrep xclip xdotool restic htop steam steamcmd pass -y
 ```
 
+## Flatpak
+- Flatpaks are kinda like Linux `.exe`s: you just download them and they work.
+```bash
+sudo apt install flatpak
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+- Restart your computer, then go [here](https://flathub.org) to find some flatpaks! Here are some of my favorites:
+```
+Sober - roblox player
+Vinegar - roblox studio
+Krita - drawing tool
+Parsec - remote desktop solution
+Ente Auth - computer authenticator app
+```
+
 ## Node Version Manager
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
-```
-- Then, to install:
-```bash
 nvm install node
+```
+- tree-sitter-cli is a dependency of my neovim config. install it:
+```bash
 npm install -g --allow-scripts=tree-sitter-cli tree-sitter-cli
 ```
 
 ## safe-rm
+- A safe wrapper for rm. [Check it out!](https://github.com/Super-King-Crimson/safe-rm)
 ```bash
 curl -sSL https://github.com/Super-King-Crimson/safe-rm/releases/download/v0.0.1/makemesafe.sh -o makemesafe.sh
 chmod +x makemesafe.sh
@@ -117,9 +294,12 @@ sudo ./makemesafe.sh
 ```
 
 ## Neovim
+- The one and only!
+- Make sure you have `node`, `npm`, and `tree-sitter` in your PATH.
 ```bash
 mkdir -p ~/.local/bin
 cd ~/.local/bin
+
 /bin/rm -rf nvim nvim-linux*
 # replace with architecture
 wget https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
@@ -127,50 +307,10 @@ tar -xf nvim*.tar*
 /bin/rm nvim*.tar*
 ln -sf ~/.local/bin/nvim*/bin/nvim ~/.local/bin/nvim
 ```
-
-## Minecraft Server
-- Grab the MC server version from https://mcversions.net:
-```bash
-sudo apt install openjdk-25-jdk
-java -Xms2G -Xmx2G -jar server.jar --nogui
-```
-- Then install and run `playit` to set up:
-```bash
-curl -fsSL https://packages.playit.gg/install.sh | bash
-```
-
-## Rokit
-```bash
-wget -qO- https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
-```
-
-## Dotnet
-- https://learn.microsoft.com/en-us/dotnet/core/install/linux
-
-## Godot
-- Go [here](github.com/godotengine/godot/releases/latest) to get the latest version of Godot, `cd` to the directory it's in, then run this:
-```bash
-unzip Godot*
-rm Godot*.zip
-mv Godot*.zip ~/.local/bin/godot
-```
-
-## Parsec
-- https://parsec.app/downloads
-
-## Tailscale
-```bash
-wget -qO- https://tailscale.com/install.sh | sh
-```
-
-## Flatpak
-```bash
-# You could also get a backend so flatpaks work with your distro's software manager (i.e. plasma-discover-backend)
-# i just use flathub.org tho
-sudo apt install flatpak
-sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-```
-- Then log out and log in to make everything exist again.
+- When you first launch it, you'll get popups about not having certain plugins installed.
+- To install them plugins, type `Ctrl-x Ctrl-x` to go into normal mode, then `:Lazy` to open up the plugin menu, and finally type `Shift-S` to install everything.
+- If you're curious about how stuff works, check out `.config/nvim`.
+- Don't forget `:qa!` to exit nvim!
 
 ## keyd
 - First, grab `keyd` from the github repo:
@@ -182,7 +322,7 @@ cd keyd
 ```bash
 make && sudo make install
 ```
-- And enable it through `systemd` so it starts at boot and is restarts if it goes down for any reason:
+- And enable it through `systemd` so it starts at boot and is restarted if it goes down for any reason:
 ```bash
 sudo systemctl enable --now keyd
 ```
@@ -200,6 +340,9 @@ sudo keyd reload
 ```
 
 ## Kitty
+- My precious!
+- You could honestly use any shell, I just think kitty is pretty.
+- It also has its own graphics protocol waow. You can play videos directly in it with `mpv --vo=kitty`!
 ```bash
 mkdir -p ~/.local/bin
 curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
@@ -207,8 +350,42 @@ ln -sf ~/.local/kitty.app/bin/kitty ~/.local/kitty.app/bin/kitten ~/.local/bin/
 echo 'kitty.desktop' > ~/.config/xdg-terminals.list
 ```
 
-### Input Method
-- ???
+## Godot
+- Go [here](github.com/godotengine/godot/releases/latest) to get the latest version of Godot, `cd` to the directory it's in, then run this:
+```bash
+unzip Godot*
+rm Godot*.zip
+mv Godot*.zip ~/.local/bin/godot
+```
+
+## Rokit
+- Roblox stuff!
+```bash
+wget -qO- https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+```
+
+## Tailscale
+```bash
+wget -qO- https://tailscale.com/install.sh | sh
+```
+
+## Minecraft Server
+- First, we have to install Java:
+```bash
+sudo apt install openjdk-25-jdk
+```
+- Now, grab the [latest MC server version](https://mcversions.net) and run it with these settings:
+```bash
+java -Xms2G -Xmx2G -jar server.jar --nogui
+```
+- Then install and configure `playit`.
+```bash
+curl -fsSL https://packages.playit.gg/install.sh | bash
+```
+- TODO: find a solution that doesn't depend on playit
+
+## Dotnet
+- https://learn.microsoft.com/en-us/dotnet/core/install/linux
 
 ## Firefox settings/smooth scroll
 - Open `about:config` and set the following settings
@@ -220,14 +397,56 @@ ui.key.menuAccessKey = 0
 echo export MOZ_USE_XINPUT2=1 | sudo tee /etc/profile.d/use-xinput2.sh 
 ```
 
-
-
 # Goodies
 - This is for the more complicated stuff. Dualbooting, encryption, all that jazz.
+
+## ILab setup for rutgers
+- Go [here](https://resources.cs.rutgers.edu/docs/setting-up-kerberos-support-for-your-home-or-office-machine/) and follow all instructions that don't involve editing files
+    - Once you finish the section `Set up Kerberos config file` come back
+- Add this to `$HOME/.ssh/config`:
+```
+Host *
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+
+Host ilab
+    HostName ilab.cs.rutgers.edu
+    User rnd61
+    GSSAPIAuthentication yes
+    GSSAPIDelegateCredentials yes
+    GSSAPITrustDNS yes
+```
+- Add this to `/etc/krb5.conf`:
+```
+[libdefaults]
+default_realm = CS.RUTGERS.EDU
+noaddresses = true
+forwardable = true
+renew_lifetime = 365d
+default_ccache_name = /home/%{username}/.ssh/krb5cc
+
+[realms]
+CS.RUTGERS.EDU = {
+    kdc = https://services.cs.rutgers.edu/KdcProxy
+    http_anchors = FILE:/opt/local/etc/isrgrootx1.pem
+}
+```
+- Run the following script, replacing YOUR-NET-ID and entering your password when prompted
+```bash
+ARMOR_PATH="$HOME/.ssh/skc-armor"
+mkdir -p $ARMOR_PATH
+curl -o "$ARMOR_PATH/rutty.armor" https://services.cs.rutgers.edu/cgi-bin/anonticket.pl >/dev/null 2>&1
+# these values aren't real, we're basically just saying keep them active as long as the server will allow
+kinit -T "$ARMOR_PATH/rutty.armor" -l 1000d -r 1000d YOUR-NET-ID@CS.RUTGERS.EDU
+```
+- Set up a cron job that automatically calls kinit to renew your auth
+- Oh also did you know you can type `<CR>~.` to instantly terminate an ilab session, even if its frozen?
+    - Shoutouts to Gemini such a wealth of knowledge
 
 ## Encryption with TPM2.0
 - If you like having an encrypted Linux laptop but don't like typing two passwords, this is for you!
 - The Debian installer actually allows you to encrypt your devices at setup, so to avoid having to be a Linux guru, just backup your important files and reinstall.
+- TODO: Make a guide to encrypt files in place
 
 ### Reinstall notes
 - Make sure to put `/boot` on a 1GiB partition, and make your EFI partition mounted at `/boot/efi` and also make it 1GiB.
@@ -292,9 +511,9 @@ sudo apt install tpm2-openssl tpm2-tools
 ```
 - Now, find your encrypted partition and run this to link it to the TPM chip on your motherboard:
 ```bash
-sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs="1+7" /dev/<YOUR-CRYPT-DEVICE>
+sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs="7" /dev/<YOUR-CRYPT-DEVICE>
 ```
-- Here, the 1+7 means motherboard configuration + Secure Boot status.
+- Here, the 7 means Secure Boot status. If you turn Secure Boot off, this will no longer work.
 - At this point you should probably change your password to something more secure:
 ```bash
 sudo cryptsetup luksAddKey /dev/<YOUR-CRYPT-DEVICE>
@@ -328,7 +547,7 @@ UUID=??? /boot           ext4    defaults        0       2
 UUID=???  /boot/efi       vfat    umask=0077      0       1
 ```
 
-## chroot help
+## Chroot help
 - When `chroot`ing, you often want to bind certain virtual filesystems to your mount environment so you can access them and run commands that access them.
 - This is a nice little script that does that:
 ```bash
@@ -389,7 +608,7 @@ mount /dev/sdXN /mnt
 - Now resize it (leave at least 100GiB for your other OS, but you probably want more).
     - Additionally, leave yourself a safety buffer so you don't delete any data by accident (so in our case, we could shrink it by 102GiB instead of 100GiB).
 ```bash
-e2fsck -f /dev/sdXN # required
+e2fsck -f /dev/sdXN # required even tho it doesn't really do anything
 resize2fs /dev/sdXN ???G
 ```
 - If using encryption, don't forget to close the crypt here so the block device is no longer in use:
@@ -407,16 +626,6 @@ q - quit and discard changes
 w - quit and write changes
 ```
 - Now you can do whatever you want with the free space.
-
-## Crons
-- Run `crontab -e` and paste this line at the bottom.
-```sh
-* * * * *  /usr/bin/env bash -c 'mkdir -p $HOME/.local/state/cron'
-# Automatic backups (MAKE SURE TO HARDLINK ~/backup.tar.gpg TO ~/Binaries/ AND EXTRACT IT)
-0 1 * * *  /usr/bin/env bash -c 'LOGFILE="$HOME/.local/state/cron/backup.log"; touch "$LOGFILE"; date +"%m-%d-%Y @ %H:%M:%S" > "${LOGFILE}.new"; $HOME/Binaries/backup/main.bash >> "${LOGFILE}.new" 2>&1; cat "${LOGFILE}" >> "${LOGFILE}.new"; mv "${LOGFILE}.new" "$LOGFILE"'
-# ilab kinit refresh
-0 0 * * *  /usr/bin/env bash -c 'LOGFILE="$HOME/.local/state/cron/ilabkinit.log"; touch "$LOGFILE"; date +"%m-%d-%Y @ %H:%M:%S" > "${LOGFILE}.new"; kinit -R >> "${LOGFILE}.new" 2>&1; cat "${LOGFILE}" >> "${LOGFILE}.new"; mv "${LOGFILE}.new" "$LOGFILE"'
-```
 
 ## SSH
 ### Windows
@@ -489,7 +698,7 @@ KbdInteractiveAuthentication no
 sudo systemctl restart ssh
 ```
 
-## AppImages
+## AppImage installation
 - **NOTE: DO NOT GET APPIMAGELAUNCHER! IT'S NOT THERE YET**
 - To install an appimage yourself (get the shortcuts and such):
 ```bash
@@ -522,51 +731,6 @@ Suites: suite
 Components: [component1] [component2] [...]
 allow-insecure: true
 ```
-
-## ILab setup for rutgers
-- Go [here](https://resources.cs.rutgers.edu/docs/setting-up-kerberos-support-for-your-home-or-office-machine/) and follow all instructions that don't involve editing files
-      - (They're outdated, we have to make our own version)
-      - Once you finish the section `Set up Kerberos config file` come back
-- Add this to `$HOME/.ssh/config`:
-```ssh
-Host *
-ServerAliveInterval 60
-ServerAliveCountMax 3
-
-Host ilab
-HostName ilab.cs.rutgers.edu
-User rnd61
-GSSAPIAuthentication yes
-GSSAPIDelegateCredentials yes
-GSSAPITrustDNS yes
-```
-- Add this to `/etc/krb5.conf`:
-```bash
-[libdefaults]
-default_realm = CS.RUTGERS.EDU
-noaddresses = true
-forwardable = true
-renew_lifetime = 365d
-default_ccache_name = /home/%{username}/.ssh/krb5cc
-
-[realms]
-CS.RUTGERS.EDU = {
-kdc = https://services.cs.rutgers.edu/KdcProxy
-http_anchors = FILE:/opt/local/etc/isrgrootx1.pem
-}
-```
-- Run the following script, replacing YOUR-NET-ID and entering your password when prompted
-```bash
-ARMOR_PATH="$HOME/.ssh/skc-armor"
-mkdir -p $ARMOR_PATH
-curl -o "$ARMOR_PATH/rutty.armor" https://services.cs.rutgers.edu/cgi-bin/anonticket.pl >/dev/null 2>&1
-# these values aren't real, we're basically just saying keep them active as long as the server will allow
-kinit -T "$ARMOR_PATH/rutty.armor" -l 1000d -r 1000d YOUR-NET-ID@CS.RUTGERS.EDU
-```
-- Set up a cron job that automatically renews your auth (see [crons](#crons))
-- Oh also its aliased so all you have to do is type `ssh ilab`
-- Oh also did you know you can type `<CR>~.` to instantly terminate an ilab session, even if its frozen?
-    - Shoutouts to Gemini such a wealth of knowledge
 
 ## Godot/Unity setup with Neovide
 - I actually [cooked](https://github.com/Super-King-Crimson/neovim-gamedev-bridge/blob/main/README.md)
@@ -641,8 +805,7 @@ Proton Options > Proton version: anything
     - replaced with keyd, wasn't working on kde
 - Rust
     - Yeah this is useless and compiling takes forever
-
-
+    - Ok. its not useless. its just i dont use it. grrr
 
 # TODO
 ### Optional: Encrypting over a drive in use (LUKS)
