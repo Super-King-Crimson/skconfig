@@ -13,11 +13,11 @@ export mo="$SKC_BASH_HOME/Mount"
 export so="$SKC_BASH_HOME/src"
 export va="$SKC_BASH_HOME/Vault.enc"
 export rc="${BASH_SOURCE[0]}"
-export ram="/dev/shm/$(whoami)"
 export nts="$SKC_BASH_HOME/Documents/notes"
 export bin="$SKC_BASH_HOME/.local/bin"
 export nul="/dev/null"
-export auto="$SKC_BASH_HOME/.config/autostart"
+export ram="/dev/shm/$(whoami)"
+mkdir -p "$ram"
 
 # TODO: make this get home directory of local windows user. i know its possible
 if [ -e /mnt/c ]; then
@@ -60,7 +60,6 @@ export VISUAL="$EDITOR"
 export SUDO_EDITOR="$EDITOR"
 export TERMINAL="kitty"
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
-export GPG_TTY=$(tty)
 
 export CLIPBOARD="xclip -sel clipboard"
 export CLIPBOARD_METHOD="xclip"
