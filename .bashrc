@@ -81,8 +81,16 @@ fi
 # make less display nerdfont shit
 export LESSCHARSET="utf-8"
 
-# man with nvim
-export MANPAGER='nvim +Man!'
+# use man with nvim/bat
+MANPAGER='less -R'
+
+if command -v nvim &>/dev/null; then
+	export MANPAGER='nvim +Man!'
+elif command -v batcat &>/dev/null; then
+	export MANPAGER="batcat --language=man --style=plain --strip-ansi=always"
+elif command -v bat &>/dev/null; then
+	export MANPAGER="bat --language=man --style=plain --strip-ansi=always"
+fi
 
 # I alt+f4 out of windows so much so i'm writing every command
 export PROMPT_COMMAND="history -a"
@@ -108,8 +116,8 @@ __lazy_nvm() {
 	unset -f __lazy_nvm nvm node npm npx
 
 	# load nvm
-	[ -s "$NVM_DIR/nvm.sh" ] && builtin source "$NVM_DIR/nvm.sh"
-	[ -s "$NVM_DIR/bash_completion" ] && builtin source "$NVM_DIR/bash_completion"
+	[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+	[ -s "$NVM_DIR/bash_completion" ] && ."$NVM_DIR/bash_completion"
 
 	# Instantly execute whatever command initiated the trigger block
 	$@
@@ -206,9 +214,9 @@ bind '"\e[1;2F": kill-whole-line'
 
 # enable programmable completion features
 if [ -f /usr/share/bash-completion/bash_completion ]; then
-	source /usr/share/bash-completion/bash_completion
+	. /usr/share/bash-completion/bash_completion
 elif [ -f /etc/bash_completion ]; then
-	source /etc/bash_completion
+	. /etc/bash_completion
 fi
 
 
@@ -229,9 +237,15 @@ alias tree="eza -AT --color=always --icons=always"
 alias kssh='kitty +kitten ssh'
 alias pse="ps -e -o pid,command"
 
+# so nobody was gonna tell me that bat used less by default :(
+if command -v batcat &>/dev/null; then
+	alias bat="batcat"
+fi
+export BAT_OPTS="--style=header-filename,rule,numbers"
+
 alias grep='grep --color=auto -iP'
 # Cool grep options:
-## builtin source matches any character
+## . matches any character
 ## *: 0+, +; 1+ {a,b}: a-b
 ## -o (nly match)
 ## -n (include line numbers, follow with a | cut -d: -f1 to get them out)
@@ -270,26 +284,11 @@ clip() {
 skconfig() {
 	git --git-dir="$HOME"/.skconfig --work-tree="$HOME" "$@"
 }
-builtin source /usr/share/bash-completion/completions/git
+. /usr/share/bash-completion/completions/git
 __git_complete skconfig git
 
 run() {
 	nohup "$@" &>/dev/null &
-}
-
-# -f forces colorization for batcat, -R tells less to render colors
-# add '-S' argument to trim lines
-bat() {
-	local batcatpager="less -R"
-
-	for arg in "$@"; do
-		case "$arg" in
-			-S) batcatpager="less -RS";;
-			*);;
-		esac
-	done
-
-	batcat -f --style="header-filename,rule,numbers" --paging=always --pager="$batcatpager" "$@"
 }
 
 tmux() {
@@ -304,8 +303,8 @@ tmux() {
 ### Bash scripts
 bash_scripts_path="$SKC_BASH_HOME/bash_scripts"
 for script in $bash_scripts_path/*.bash; do
-	if [ -f "$script" ]; then
-		builtin source "$script"
+	if [ -s "$script" ]; then
+		. "$script"
 	else
 		echo Failed to load $script >&2
 	fi
@@ -327,5 +326,6 @@ export SAFERM_triggerCount=10
 # If safe-rm is installed, this will do absolutely nothing
 amisafe -i
 # --- SAFEME ALIASES (END) ---
-. "$HOME/.cargo/env"
-. "$HOME/.rokit/env"
+
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "$HOME/.rokit/env" ] && . "$HOME/.rokit/env"

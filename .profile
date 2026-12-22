@@ -8,12 +8,17 @@
 # umask 022
 
 # Launch bash if it isn't the current shell
-if command -v bash &>/dev/null && [ -z "$BASH_VERSION" ]; then
+# Can't use the bash shortcut &> because we might be running in a shell that doesn't support it
+if command -v bash >/dev/null 2>&1 && [ -z "$BASH_VERSION" ]; then
 	exec bash -li
 	exit
 fi
 
 # Source files
-. "$HOME/.cargo/env"
-. "$HOME/.rokit/env"
-. "$HOME/.bashrc"
+# . is a shortcut for 'source' that works in sh too
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "$HOME/.rokit/env" ] && . "$HOME/.rokit/env"
+
+if [ ! -z "$BASH_VERSION" ]; then
+	[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+fi
